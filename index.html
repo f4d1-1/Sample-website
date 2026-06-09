@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oasis Cafe | Order for Pickup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cafe: { bg: '#faf9f6', text: '#2c1e16', accent: '#d97757', card: '#ffffff' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #faf9f6; color: #2c1e16; }
+        .arabic { font-family: 'Tajawal', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Tab Active State */
+        .tab-active { background-color: #2c1e16 !important; color: white !important; border-color: #2c1e16 !important; }
+    </style>
+</head>
+<body class="antialiased pb-24">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 bg-white/80 backdrop-blur-md border-b border-gray-100 p-4 flex justify-between items-center shadow-sm">
+        <div class="text-xl font-bold tracking-widest text-cafe-text">OASIS <span class="arabic ml-2 text-cafe-accent">الواحة</span></div>
+        <div class="flex gap-4 items-center">
+            <span class="text-xs bg-gray-100 px-3 py-1 rounded-full font-bold text-gray-500 hidden md:block">🚗 Pickup Only</span>
+            <button onclick="toggleCart()" class="bg-cafe-text text-white px-5 py-2 rounded-full text-sm font-bold shadow-md hover:bg-cafe-accent transition flex items-center gap-2">
+                Cart (<span id="navCartCount">0</span>)
+            </button>
+        </div>
+    </nav>
+
+    <!-- Slide-Out Cart (Hidden by default) -->
+    <div id="cartOverlay" class="fixed inset-0 bg-black/50 z-50 hidden backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+    <div id="cartDrawer" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white z-[60] transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+            <h2 class="text-xl font-bold">Your Order <span class="arabic text-cafe-accent ml-2">طلبك</span></h2>
+            <button onclick="toggleCart()" class="text-gray-400 hover:text-black font-bold text-xl">✕</button>
+        </div>
+        
+        <div class="bg-orange-50 p-3 text-center text-sm font-bold text-cafe-accent border-b border-orange-100">
+            🚗 Pickup Only - Pay at the counter
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cartItemsContainer" class="flex-grow overflow-y-auto p-6 space-y-4">
+            <p class="text-gray-400 text-center mt-10">Your cart is empty.</p>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-6 border-t border-gray-100 bg-white">
+            <div class="flex justify-between mb-4 font-bold text-lg">
+                <span>Total:</span>
+                <span><span id="cartDrawerTotal">0</span> SAR</span>
+            </div>
+            <button onclick="checkoutWhatsApp()" class="w-full bg-[#25D366] text-white py-4 rounded-full font-bold shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.663-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Send Order to WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-16 px-4 text-center">
+        <div class="max-w-3xl mx-auto">
+            <span class="text-cafe-accent uppercase tracking-widest text-xs font-bold mb-4 block">Order for Pickup • Al Olaya</span>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 text-cafe-text leading-tight">Skip the line.<br><span class="arabic">تخطى الطابور</span></h1>
+            <p class="text-gray-500 mb-8 max-w-lg mx-auto text-lg">Order your coffee right now, and it will be ready at the counter when you arrive.</p>
+        </div>
+    </header>
+
+    <!-- Interactive Menu Section -->
+    <section class="py-4 px-4 max-w-4xl mx-auto min-h-screen">
+        
+        <!-- Category Filter Tabs -->
+        <div class="flex overflow-x-auto no-scrollbar gap-3 mb-8 pb-2 sticky top-20 z-30 bg-[#faf9f6] py-2 border-b border-gray-100">
+            <button onclick="filterMenu('all')" id="tab-all" class="menu-tab tab-active px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-full font-medium whitespace-nowrap shadow-sm transition">All Items</button>
+            <button onclick="filterMenu('hot')" id="tab-hot" class="menu-tab px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-full font-medium whitespace-nowrap shadow-sm transition">Hot Coffee (حار)</button>
+            <button onclick="filterMenu('cold')" id="tab-cold" class="menu-tab px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-full font-medium whitespace-nowrap shadow-sm transition">Iced Drinks (بارد)</button>
+            <button onclick="filterMenu('bakery')" id="tab-bakery" class="menu-tab px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-full font-medium whitespace-nowrap shadow-sm transition">Bakery (مخبوزات)</button>
+            <button onclick="filterMenu('snacks')" id="tab-snacks" class="menu-tab px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-full font-medium whitespace-nowrap shadow-sm transition">Snacks (وجبات خفيفة)</button>
+        </div>
+
+        <!-- The Menu Items Container -->
+        <div class="flex flex-col gap-4">
+
+            <!-- Item: Flat White (Hot) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="hot">
+                <img src="https://images.unsplash.com/photo-1585494156145-1c60a46d5773?w=200&auto=format&fit=crop" class="w-20 h-20 rounded-lg object-cover" alt="Flat White">
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Flat White <span class="arabic font-normal text-sm text-gray-400">فلات وايت</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Double shot espresso with velvety microfoam milk.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">19 SAR</span>
+                    <button onclick="addToCart('Flat White', 19, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: V60 (Hot) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="hot">
+                <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=200&auto=format&fit=crop" class="w-20 h-20 rounded-lg object-cover" alt="V60">
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">V60 Pour Over <span class="arabic font-normal text-sm text-gray-400">في ٦٠</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Single origin Ethiopian beans, brewed slowly.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">24 SAR</span>
+                    <button onclick="addToCart('V60 Pour Over', 24, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: Spanish Latte (Cold) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="cold">
+                <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=200&auto=format&fit=crop" class="w-20 h-20 rounded-lg object-cover" alt="Spanish Latte">
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Iced Spanish Latte <span class="arabic font-normal text-sm text-gray-400">سبانش لاتيه بارد</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Sweetened condensed milk, espresso, and ice.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">22 SAR</span>
+                    <button onclick="addToCart('Iced Spanish Latte', 22, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: Iced Matcha (Cold) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="cold">
+                <img src="https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?w=200&auto=format&fit=crop" class="w-20 h-20 rounded-lg object-cover" alt="Matcha">
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Iced Matcha <span class="arabic font-normal text-sm text-gray-400">ماتشا باردة</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Premium Japanese matcha with vanilla syrup and milk.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">26 SAR</span>
+                    <button onclick="addToCart('Iced Matcha', 26, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: Almond Croissant (Bakery) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="bakery">
+                <img src="https://images.unsplash.com/photo-1603569283847-aa295f0d016a?w=200&auto=format&fit=crop" class="w-20 h-20 rounded-lg object-cover" alt="Croissant">
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Almond Croissant <span class="arabic font-normal text-sm text-gray-400">كرواسون اللوز</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Flaky, buttery pastry filled with sweet almond paste.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">18 SAR</span>
+                    <button onclick="addToCart('Almond Croissant', 18, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: Lemon Cake (Bakery) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="bakery">
+                <div class="w-20 h-20 rounded-lg bg-yellow-50 flex items-center justify-center text-3xl">🍋</div>
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Lemon Glaze Loaf <span class="arabic font-normal text-sm text-gray-400">كيكة الليمون</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Freshly baked slice with a zesty sugar glaze.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">20 SAR</span>
+                    <button onclick="addToCart('Lemon Glaze Loaf', 20, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+            <!-- Item: Turkey Cheese Croissant (Snacks) -->
+            <div class="menu-item bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300" data-category="snacks">
+                <div class="w-20 h-20 rounded-lg bg-orange-50 flex items-center justify-center text-3xl">🥪</div>
+                <div class="flex-grow">
+                    <h4 class="font-bold flex items-center gap-2">Turkey & Cheese <span class="arabic font-normal text-sm text-gray-400">ديك رومي وجبن</span></h4>
+                    <p class="text-sm text-gray-400 mt-1 line-clamp-2">Smoked turkey and melted cheese in a toasted croissant.</p>
+                </div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="font-bold text-cafe-accent mb-2">28 SAR</span>
+                    <button onclick="addToCart('Turkey Cheese Croissant', 28, this)" class="text-sm bg-gray-100 hover:bg-cafe-accent hover:text-white px-4 py-1.5 rounded-full transition font-bold">+ Add</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer & Fixed Google Maps -->
+    <footer class="bg-white border-t border-gray-100 mt-12 py-12 px-4 pb-32">
+        <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div>
+                <div class="text-2xl font-bold tracking-widest text-cafe-text mb-4">OASIS <span class="arabic ml-2 text-cafe-accent">الواحة</span></div>
+                <p class="text-gray-500 mb-6 text-sm leading-relaxed max-w-sm">Crafting the perfect cup daily in Al Olaya. Order directly with us for the freshest experience and zero app fees.</p>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="font-bold text-cafe-text mb-1 text-sm uppercase tracking-wider">Working Hours</h4>
+                        <p class="text-sm text-gray-500">Sun - Thu: 6AM - 11PM<br>Fri - Sat: 8AM - 1AM</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-cafe-text mb-1 text-sm uppercase tracking-wider">Contact</h4>
+                        <p class="text-sm text-gray-500">📞 +966 50 000 0000<br><a href="#" class="text-cafe-accent hover:underline">@OasisCafe.RUH</a></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Working Google Maps Embed for Al Olaya, Riyadh -->
+            <div class="h-64 bg-gray-200 rounded-2xl overflow-hidden shadow-inner border border-gray-100">
+                <iframe 
+                    src="https://maps.google.com/maps?q=Al%20Olaya,%20Riyadh,%20Saudi%20Arabia&t=&z=14&ie=UTF8&iwloc=&output=embed" 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating View Cart Button (Mobile Friendly) -->
+    <div class="fixed bottom-6 right-4 left-4 md:left-auto md:right-6 z-30">
+        <button onclick="toggleCart()" class="w-full md:w-auto bg-cafe-text text-white px-6 py-4 rounded-full shadow-2xl font-bold flex items-center justify-between gap-4 hover:scale-[1.02] transition transform border border-gray-700">
+            <span class="flex items-center gap-2">
+                🛒 View Cart
+            </span>
+            <span class="bg-white text-cafe-text px-3 py-1 rounded-full text-sm"><span id="floatingCartTotal">0</span> SAR</span>
+        </button>
+    </div>
+
+    <!-- Javascript Logic: Cart, Filtering, and WhatsApp -->
+    <script>
+        // 1. Menu Filtering Logic
+        function filterMenu(category) {
+            // Update active tab styles
+            document.querySelectorAll('.menu-tab').forEach(tab => {
+                tab.classList.remove('tab-active');
+            });
+            document.getElementById('tab-' + category).classList.add('tab-active');
+
+            // Show/Hide items based on data-category
+            const items = document.querySelectorAll('.menu-item');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 2. Advanced Cart Logic
+        let cart = []; // Array to hold individual item objects
+
+        // Open/Close Cart Drawer
+        function toggleCart() {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartOverlay');
+            
+            if (drawer.classList.contains('translate-x-full')) {
+                // Open
+                drawer.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+                overlay.classList.add('block');
+            } else {
+                // Close
+                drawer.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+                overlay.classList.remove('block');
+            }
+        }
+
+        function addToCart(itemName, price, btnElement) {
+            // Generate a unique ID for removal later
+            const uniqueId = Date.now().toString() + Math.random().toString().substr(2, 5);
+            
+            cart.push({ id: uniqueId, name: itemName, price: price });
+            updateCartUI();
+            
+            // Visual feedback on the button
+            let originalText = btnElement.innerText;
+            btnElement.innerText = "✓ Added";
+            btnElement.classList.replace("bg-gray-100", "bg-cafe-accent");
+            btnElement.classList.replace("text-black", "text-white");
+            
+            setTimeout(() => { 
+                btnElement.innerText = originalText; 
+                btnElement.classList.replace("bg-cafe-accent", "bg-gray-100");
+                btnElement.classList.replace("text-white", "text-black");
+            }, 1000);
+        }
+
+        function removeFromCart(itemId) {
+            // Filter out the item with the matching ID
+            cart = cart.filter(item => item.id !== itemId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            
+            // Calculate Total
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            
+            // Update UI Numbers
+            document.getElementById('navCartCount').innerText = cart.length;
+            document.getElementById('cartDrawerTotal').innerText = total;
+            document.getElementById('floatingCartTotal').innerText = total;
+
+            // Rebuild Cart HTML
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-gray-400 text-center mt-10">Your cart is empty.</p>`;
+                return;
+            }
+
+            container.innerHTML = ''; // Clear current list
+            cart.forEach(item => {
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-white p-3 rounded-lg border border-gray-100 shadow-sm">
+                        <div>
+                            <p class="font-bold text-sm text-cafe-text">${item.name}</p>
+                            <p class="text-xs text-cafe-accent font-bold">${item.price} SAR</p>
+                        </div>
+                        <button onclick="removeFromCart('${item.id}')" class="text-red-400 hover:text-red-600 p-2 bg-red-50 rounded-md text-xs font-bold transition">
+                            Remove
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // 3. WhatsApp Checkout Logic
+        function checkoutWhatsApp() {
+            if(cart.length === 0) {
+                alert("Your cart is empty. Please add items to order.");
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            
+            let message = "🚗 *NEW PICKUP ORDER*\n\nHello! I'd like to place an order for pickup:\n\n";
+            cart.forEach(item => {
+                message += `▪️ ${item.name} (${item.price} SAR)\n`;
+            });
+            message += `\n💰 *Total: ${total} SAR*\n\n_I will pay at the counter upon pickup._`;
+            
+            let whatsappNumber = "966500000000"; // Replace with client's actual number
+            let encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+        }
+    </script>
+</body>
+</html>
